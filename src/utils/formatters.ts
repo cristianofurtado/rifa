@@ -99,8 +99,23 @@ export function exportPaidTicketsToCsv(reservations: Reservation[]): string {
 }
 
 export function exportPaidTicketsToJson(reservations: Reservation[]): string {
-  const paidEntries = reservations
+  const paidReservations = reservations
     .filter((r) => r.status === 'paid')
+    .sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
+
+  const participants = paidReservations.map((res) => ({
+    id: res.id,
+    nomeCompleto: `${res.participant.firstName} ${res.participant.lastName}`.trim(),
+    nick: res.participant.nick || null,
+    contato: res.participant.contact,
+    numeros: [...res.numbers].sort((a, b) => a - b).map(formatTicketNumber),
+    quantidadeCotas: res.numbers.length,
+    valorPago: res.totalAmount,
+    txid: res.txid,
+    confirmadoEm: res.updatedAt,
+  }));
+
+  const paidEntries = paidReservations
     .flatMap((res) =>
       [...res.numbers]
         .sort((a, b) => a - b)
@@ -117,10 +132,15 @@ export function exportPaidTicketsToJson(reservations: Reservation[]): string {
     )
     .sort((a, b) => a.numeroInt - b.numeroInt);
 
+  const totalPaidAmount = paidReservations.reduce((sum, r) => sum + r.totalAmount, 0);
+
   return JSON.stringify(
     {
       exportedAt: new Date().toISOString(),
+      totalPaidParticipants: participants.length,
       totalPaidTickets: paidEntries.length,
+      totalPaidAmount,
+      participants,
       tickets: paidEntries,
     },
     null,

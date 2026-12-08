@@ -1,5 +1,5 @@
 import type { RaffleStats, Reservation } from '../../src/types/raffle';
-import { formatCurrencyBRL, formatTicketNumber } from '../../src/utils/formatters';
+import { formatCurrencyBRL, formatTicketNumber } from '../../src/utils/formatters.js';
 
 function escapeHtml(value: string): string {
   return value
@@ -18,6 +18,31 @@ export function renderPaidReportHtml(
   const paidReservations = reservations
     .filter((r) => r.status === 'paid')
     .sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
+
+  const peopleRowsHtml =
+    paidReservations.length === 0
+      ? `<tr><td colspan="7" class="empty">Nenhum participante com pagamento confirmado até o momento.</td></tr>`
+      : paidReservations
+          .map((res) => {
+            const fullName = `${res.participant.firstName} ${res.participant.lastName}`.trim();
+            const nick = res.participant.nick || '—';
+            const numbersFormatted = [...res.numbers]
+              .sort((a, b) => a - b)
+              .map(formatTicketNumber)
+              .join(', ');
+            const confirmedAt = new Date(res.updatedAt).toLocaleString('pt-BR');
+            return `
+          <tr>
+            <td><strong>${escapeHtml(fullName)}</strong></td>
+            <td>${escapeHtml(nick)}</td>
+            <td class="mono">${escapeHtml(res.participant.contact)}</td>
+            <td class="num">${escapeHtml(numbersFormatted)}</td>
+            <td><strong>${escapeHtml(formatCurrencyBRL(res.totalAmount))}</strong> (${res.numbers.length}x)</td>
+            <td class="mono">${escapeHtml(res.txid)}</td>
+            <td>${escapeHtml(confirmedAt)}</td>
+          </tr>`;
+          })
+          .join('\n');
 
   const ticketRows = paidReservations
     .flatMap((res) =>
@@ -174,6 +199,10 @@ export function renderPaidReportHtml(
         <strong>${escapeHtml(formatCurrencyBRL(stats.confirmedRevenue))}</strong>
       </div>
       <div class="kpi">
+        <label>Pagadores Confirmados</label>
+        <strong>${paidReservations.length} pessoas</strong>
+      </div>
+      <div class="kpi">
         <label>Cotas Pagas</label>
         <strong>${stats.paidCount} / ${stats.totalNumbers}</strong>
       </div>
@@ -187,6 +216,25 @@ export function renderPaidReportHtml(
       </div>
     </section>
 
+    <h2 style="font-size: 1.05rem; margin: 24px 0 10px;">Pessoas que Pagaram (${paidReservations.length})</h2>
+    <table style="margin-bottom: 28px;">
+      <thead>
+        <tr>
+          <th>Nome Completo</th>
+          <th>Nick</th>
+          <th>Contato</th>
+          <th>Cotas Compradas</th>
+          <th>Valor Pago</th>
+          <th>TXID</th>
+          <th>Confirmado em</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${peopleRowsHtml}
+      </tbody>
+    </table>
+
+    <h2 style="font-size: 1.05rem; margin: 24px 0 10px;">Cotas Pagas — Ordem Numérica para Sorteio (${ticketRows.length})</h2>
     <table>
       <thead>
         <tr>

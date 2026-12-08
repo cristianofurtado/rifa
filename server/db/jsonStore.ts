@@ -12,9 +12,10 @@ import {
   exportPaidTicketsToJson,
   formatPublicLabel,
   formatTicketNumber,
-} from '../../src/utils/formatters';
-import { AppProblemError } from '../errors';
-import { renderPaidReportHtml } from '../utils/reportHtml';
+} from '../../src/utils/formatters.js';
+import { AppProblemError } from '../errors.js';
+import { renderPaidReportHtml } from '../utils/reportHtml.js';
+import type { RaffleStore } from './types.js';
 
 interface DbSchema {
   reservations: Reservation[];
@@ -86,7 +87,8 @@ export function computeStats(
   };
 }
 
-export class JsonRaffleStore {
+export class JsonRaffleStore implements RaffleStore {
+  readonly mode = 'json' as const;
   private readonly options: StoreOptions;
   private lockQueue: Promise<unknown> = Promise.resolve();
 
@@ -105,14 +107,26 @@ export class JsonRaffleStore {
       };
       this.atomicWrite(this.options.dbFile, JSON.stringify(initial, null, 2));
       this.syncReports(initial.reservations);
+      return;
+    }
+
+    if (!fs.existsSync(this.options.reportFile) || !fs.existsSync(this.options.paidJsonFile)) {
+      const raw = fs.readFileSync(this.options.dbFile, 'utf8');
+      const parsed = JSON.parse(raw) as DbSchema;
+      this.syncReports(Array.isArray(parsed.reservations) ? parsed.reservations : []);
     }
   }
 
   private atomicWrite(filePath: string, content: string): void {
     fs.mkdirSync(path.dirname(filePath), { recursive: true });
-    const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+    const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 6)}.tmp`;
     fs.writeFileSync(tmpPath, content, { encoding: 'utf8', mode: 0o600 });
-    fs.renameSync(tmpPath, filePath);
+    try {
+      fs.renameSync(tmpPath, filePath);
+    } catch {
+      fs.copyFileSync(tmpPath, filePath);
+      fs.unlinkSync(tmpPath);
+    }
   }
 
   private readDb(): DbSchema {
@@ -156,11 +170,15 @@ export class JsonRaffleStore {
     return { cells, stats };
   }
 
-  async getAllReservations(): Promise<{ reservations: Reservation[]; stats: RaffleStats }> {
+  async getAllReservations(): Promise<{
+    reservations: Reservation[];
+    stats: RaffleStats;
+    storageMode: 'json';
+  }> {
     const { reservations } = this.readDb();
     const cells = buildPublicCells(reservations, this.options.totalNumbers);
     const stats = computeStats(cells, this.options.totalNumbers, this.options.ticketPrice);
-    return { reservations, stats };
+    return { reservations, stats, storageMode: 'json' };
   }
 
   async createReservation(input: CreateReservationInput): Promise<Reservation> {

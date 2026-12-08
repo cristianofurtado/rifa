@@ -1,5 +1,8 @@
 import type { PrizeItem } from '../types/raffle';
 
+const viteEnv: Record<string, string | undefined> =
+  (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env ?? {};
+
 /**
  * ============================================================================
  * CONFIGURAÇÃO CENTRAL DA RIFA — EDITE AQUI OS DADOS DO ORGANIZADOR
@@ -61,36 +64,28 @@ export const RAFFLE_CONFIG = {
     /**
      * Chave Pix do recebedor (CPF/CNPJ apenas números, +55DDDNUMERO, e-mail ou chave aleatória EVP).
      */
-    key: import.meta.env.VITE_PIX_KEY ?? 'c5e115ec-0ef4-4e46-8853-c261bc43d81d',
+    key: viteEnv.VITE_PIX_KEY ?? 'c5e115ec-0ef4-4e46-8853-c261bc43d81d',
     /** Nome do recebedor exibido no app do banco (máx. 25 caracteres sem acentos) */
-    merchantName: import.meta.env.VITE_PIX_MERCHANT_NAME ?? 'CRISTIANO F DOS SANTOS',
+    merchantName: viteEnv.VITE_PIX_MERCHANT_NAME ?? 'CRISTIANO F DOS SANTOS',
     /** Cidade do recebedor (máx. 15 caracteres sem acentos) */
-    merchantCity: import.meta.env.VITE_PIX_MERCHANT_CITY ?? 'LAURO DE FREI',
+    merchantCity: viteEnv.VITE_PIX_MERCHANT_CITY ?? 'LAURO DE FREI',
     /** Prefixo usado no identificador da transação (txid) */
     txidPrefix: 'BPN',
   },
 
   contact: {
     /** Número WhatsApp com DDI + DDD (somente dígitos) para envio de comprovantes */
-    whatsappNumber: import.meta.env.VITE_WHATSAPP_NUMBER ?? '5571987822230',
+    whatsappNumber: viteEnv.VITE_WHATSAPP_NUMBER ?? '5571987822230',
     /** Link de convite ou canal do Discord para envio de comprovantes */
-    discordUrl: import.meta.env.VITE_DISCORD_URL ?? 'https://discord.com/invite/ZtynVHjZpg',
+    discordUrl: viteEnv.VITE_DISCORD_URL ?? 'https://discord.com/invite/ZtynVHjZpg',
     /** Usuário/canal exibido como referência para Discord */
     discordLabel: 'Discord Bate Papo Nerd',
   },
 
-  admin: {
-    /**
-     * Senha / PIN de acesso ao Painel Administrativo.
-     * Altere aqui ou defina VITE_ADMIN_PIN no arquivo .env antes de publicar.
-     */
-    pin: import.meta.env.VITE_ADMIN_PIN ?? '1234',
-  },
-
   storage: {
     /**
-     * Provedor de dados ativo: 'localStorage' (padrão local),
-     * pronto para trocar para 'supabase' ou 'firebase' em src/services/raffleRepository.ts.
+     * Provedor de dados local para utilitários/testes unitários.
+     * Em execução web, o estado oficial e o painel Admin usam a API do servidor (/api/*).
      */
     provider: 'localStorage' as 'localStorage' | 'supabase' | 'firebase',
     localStorageKey: 'bpn_rifa_reservations_v1',

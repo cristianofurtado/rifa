@@ -1,17 +1,17 @@
 import crypto from 'node:crypto';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
-import { exportPaidTicketsToCsv, exportPaidTicketsToJson } from '../src/utils/formatters';
+import { exportPaidTicketsToCsv, exportPaidTicketsToJson } from '../src/utils/formatters.js';
 import {
   createRequireAdminMiddleware,
   getAuthenticatedUser,
   SESSION_COOKIE_NAME,
   signSessionToken,
   verifyAdminCredentials,
-} from './auth/session';
-import type { ServerConfig } from './config';
-import type { JsonRaffleStore } from './db/jsonStore';
-import { AppProblemError, sendProblem } from './errors';
+} from './auth/session.js';
+import type { ServerConfig } from './config.js';
+import type { RaffleStore } from './db/types.js';
+import { AppProblemError, sendProblem } from './errors.js';
 
 const createReservationSchema = z.object({
   numbers: z.array(z.number().int().min(0).max(99)).min(1).max(100),
@@ -35,10 +35,37 @@ const loginSchema = z.object({
   password: z.string().min(1, 'Senha é obrigatória.'),
 });
 
-export function createApp(config: ServerConfig, store: JsonRaffleStore) {
+export function createApp(config: ServerConfig, store: RaffleStore) {
   const app = express();
   app.disable('x-powered-by');
+  if (config.isProduction) {
+    app.set('trust proxy', 1);
+  }
   app.use(express.json({ limit: '64kb' }));
+
+  // Baseline security headers & no-store cache for admin PII routes
+  app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    if (req.path.startsWith('/api/admin')) {
+      res.setHeader('Cache-Control', 'no-store');
+    }
+    if (
+      req.method !== 'GET' &&
+      req.method !== 'HEAD' &&
+      req.headers['sec-fetch-site'] === 'cross-site'
+    ) {
+      sendProblem(res, req, 403, 'Origem bloqueada', 'Requisição cross-site não permitida.');
+      return;
+    }
+    next();
+  });
+
+  // shortcut: in-memory login throttle suficiente para instância única local -- migrar para rate limit distribuído em multi-instância
+  const loginFailures = new Map<string, { count: number; resetAt: number }>();
+  const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+  const MAX_LOGIN_FAILURES = 10;
 
   // Structured JSON logging with requestId and zero PII
   app.use((req, res, next) => {
@@ -103,6 +130,17 @@ export function createApp(config: ServerConfig, store: JsonRaffleStore) {
 
   app.post('/api/admin/login', (req, res, next) => {
     try {
+      const clientKey = req.ip || 'local';
+      const now = Date.now();
+      const entry = loginFailures.get(clientKey);
+      if (entry && entry.resetAt > now && entry.count >= MAX_LOGIN_FAILURES) {
+        throw new AppProblemError(
+          429,
+          'Muitas tentativas',
+          'Aguarde alguns minutos antes de tentar fazer login novamente.'
+        );
+      }
+
       const parsed = loginSchema.safeParse(req.body);
       if (!parsed.success) {
         throw new AppProblemError(400, 'Credenciais inválidas', 'Informe usuário e senha.');
@@ -116,8 +154,12 @@ export function createApp(config: ServerConfig, store: JsonRaffleStore) {
       );
 
       if (!valid) {
+        const current = entry && entry.resetAt > now ? entry.count + 1 : 1;
+        loginFailures.set(clientKey, { count: current, resetAt: now + LOGIN_WINDOW_MS });
         throw new AppProblemError(401, 'Falha na autenticação', 'Usuário ou senha inválidos.');
       }
+
+      loginFailures.delete(clientKey);
 
       const token = signSessionToken(parsed.data.username, config.sessionSecret);
       res.cookie(SESSION_COOKIE_NAME, token, {

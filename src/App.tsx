@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AdminModal } from './components/AdminModal';
 import { CheckoutModal } from './components/CheckoutModal';
 import { HeaderHero } from './components/HeaderHero';
@@ -6,49 +6,53 @@ import { NumberGrid } from './components/NumberGrid';
 import { RulesModal } from './components/RulesModal';
 import { SummaryBar } from './components/SummaryBar';
 import { RAFFLE_CONFIG } from './config/raffleConfig';
-import {
-  buildTicketGrid,
-  computeRaffleStats,
-  createRaffleRepository,
-} from './services/raffleRepository';
-import type { CreateReservationInput, Reservation, ReservationStatus } from './types/raffle';
+import { createPublicReservation, fetchPublicState } from './services/raffleApi';
+import { buildTicketGrid, computeRaffleStats } from './services/raffleRepository';
+import type { CreateReservationInput, RaffleStats, TicketCell } from './types/raffle';
 
-const repository = createRaffleRepository();
+const INITIAL_CELLS = buildTicketGrid([], RAFFLE_CONFIG.raffle.totalNumbers);
+const INITIAL_STATS = computeRaffleStats(
+  [],
+  RAFFLE_CONFIG.raffle.totalNumbers,
+  RAFFLE_CONFIG.raffle.ticketPrice
+);
 
 export function App() {
-  const [reservations, setReservations] = useState<Reservation[]>([]);
+  const [cells, setCells] = useState<TicketCell[]>(INITIAL_CELLS);
+  const [stats, setStats] = useState<RaffleStats>(INITIAL_STATS);
+  const [apiError, setApiError] = useState<string | null>(null);
   const [selectedNumbers, setSelectedNumbers] = useState<number[]>([]);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
 
-  const loadReservations = useCallback(async () => {
-    const data = await repository.getReservations();
-    setReservations(data);
+  const loadPublicState = useCallback(async () => {
+    try {
+      const data = await fetchPublicState();
+      setCells(data.cells);
+      setStats(data.stats);
+      setApiError(null);
+    } catch (err) {
+      setApiError(
+        err instanceof Error
+          ? err.message
+          : 'Não foi possível carregar o estado atualizado da rifa.'
+      );
+    }
   }, []);
 
   useEffect(() => {
-    loadReservations();
-    const unsubscribe = repository.subscribe((next) => {
-      setReservations(next);
-    });
-    return unsubscribe;
-  }, [loadReservations]);
-
-  const cells = useMemo(
-    () => buildTicketGrid(reservations, RAFFLE_CONFIG.raffle.totalNumbers),
-    [reservations]
-  );
-
-  const stats = useMemo(
-    () =>
-      computeRaffleStats(
-        reservations,
-        RAFFLE_CONFIG.raffle.totalNumbers,
-        RAFFLE_CONFIG.raffle.ticketPrice
-      ),
-    [reservations]
-  );
+    loadPublicState();
+    const interval = window.setInterval(loadPublicState, 10_000);
+    const onFocus = () => {
+      loadPublicState();
+    };
+    window.addEventListener('focus', onFocus);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [loadPublicState]);
 
   // Prune any selected numbers that became occupied while the user was browsing
   useEffect(() => {
@@ -84,14 +88,9 @@ export function App() {
   };
 
   const handleCreateReservation = async (input: CreateReservationInput) => {
-    const created = await repository.createReservation(input);
-    await loadReservations();
+    const created = await createPublicReservation(input);
+    await loadPublicState();
     return created;
-  };
-
-  const handleUpdateReservationStatus = async (id: string, status: ReservationStatus) => {
-    await repository.updateReservationStatus(id, status);
-    await loadReservations();
   };
 
   return (
@@ -103,6 +102,15 @@ export function App() {
       />
 
       <main className="mx-auto max-w-6xl px-4 py-8 pb-28 sm:px-6 lg:pb-14">
+        {apiError && (
+          <div
+            role="alert"
+            className="mb-5 rounded-xl border border-[#E03E1A]/50 bg-[#E03E1A]/15 px-4 py-3 text-xs text-[#FCA5A5]"
+          >
+            Servidor indisponível no momento: {apiError}
+          </div>
+        )}
+
         <div className="grid gap-6 lg:grid-cols-[1fr_340px] lg:items-start">
           <NumberGrid
             cells={cells}
@@ -165,10 +173,8 @@ export function App() {
 
       <AdminModal
         isOpen={adminOpen}
-        reservations={reservations}
-        stats={stats}
         onClose={() => setAdminOpen(false)}
-        onUpdateStatus={handleUpdateReservationStatus}
+        onStateChanged={loadPublicState}
       />
     </div>
   );
