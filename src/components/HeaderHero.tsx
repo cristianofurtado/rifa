@@ -1,4 +1,4 @@
-import { Award, Calendar, ShieldCheck, Lock, FileText } from 'lucide-react';
+import { Award, Calendar, ShieldCheck, FileText } from 'lucide-react';
 import { RAFFLE_CONFIG } from '../config/raffleConfig';
 import type { RaffleStats } from '../types/raffle';
 import { formatCurrencyBRL } from '../utils/formatters';
@@ -6,10 +6,9 @@ import { formatCurrencyBRL } from '../utils/formatters';
 interface HeaderHeroProps {
   stats: RaffleStats;
   onOpenRules: () => void;
-  onOpenAdmin: () => void;
 }
 
-export function HeaderHero({ stats, onOpenRules, onOpenAdmin }: HeaderHeroProps) {
+export function HeaderHero({ stats, onOpenRules }: HeaderHeroProps) {
   const { channel, raffle, prizes } = RAFFLE_CONFIG;
 
   return (
@@ -42,15 +41,6 @@ export function HeaderHero({ stats, onOpenRules, onOpenAdmin }: HeaderHeroProps)
             >
               <FileText className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Regulamento</span>
-            </button>
-            <button
-              type="button"
-              onClick={onOpenAdmin}
-              aria-label="Abrir painel administrativo"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-transparent px-2.5 py-1.5 text-xs font-medium text-[#A8A29E] transition hover:border-white/25 hover:text-[#FAF7F2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F09010] sm:text-sm"
-            >
-              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Admin</span>
             </button>
           </div>
         </div>

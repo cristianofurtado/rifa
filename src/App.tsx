@@ -17,6 +17,12 @@ const INITIAL_STATS = computeRaffleStats(
   RAFFLE_CONFIG.raffle.ticketPrice
 );
 
+function isDirectAdminUrl(): boolean {
+  if (typeof window === 'undefined') return false;
+  const normalizedPath = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  return normalizedPath === '/admin' || window.location.hash.toLowerCase() === '#admin';
+}
+
 export function App() {
   const [cells, setCells] = useState<TicketCell[]>(INITIAL_CELLS);
   const [stats, setStats] = useState<RaffleStats>(INITIAL_STATS);
@@ -24,7 +30,26 @@ export function App() {
   const [selectedNumbers, setSelectedNumbers] = useState<number[]>([]);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
-  const [adminOpen, setAdminOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState<boolean>(() => isDirectAdminUrl());
+
+  useEffect(() => {
+    const syncRoute = () => {
+      setAdminOpen(isDirectAdminUrl());
+    };
+    window.addEventListener('popstate', syncRoute);
+    window.addEventListener('hashchange', syncRoute);
+    return () => {
+      window.removeEventListener('popstate', syncRoute);
+      window.removeEventListener('hashchange', syncRoute);
+    };
+  }, []);
+
+  const handleCloseAdmin = useCallback(() => {
+    setAdminOpen(false);
+    if (isDirectAdminUrl()) {
+      window.history.pushState({}, '', '/');
+    }
+  }, []);
 
   const loadPublicState = useCallback(async () => {
     try {
@@ -98,7 +123,6 @@ export function App() {
       <HeaderHero
         stats={stats}
         onOpenRules={() => setRulesOpen(true)}
-        onOpenAdmin={() => setAdminOpen(true)}
       />
 
       <main className="mx-auto max-w-6xl px-4 py-8 pb-28 sm:px-6 lg:pb-14">
@@ -150,13 +174,6 @@ export function App() {
             >
               Regulamento
             </button>
-            <button
-              type="button"
-              onClick={() => setAdminOpen(true)}
-              className="hover:text-[#F09010]"
-            >
-              Área do Organizador
-            </button>
           </div>
         </div>
       </footer>
@@ -173,7 +190,7 @@ export function App() {
 
       <AdminModal
         isOpen={adminOpen}
-        onClose={() => setAdminOpen(false)}
+        onClose={handleCloseAdmin}
         onStateChanged={loadPublicState}
       />
     </div>
