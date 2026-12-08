@@ -120,7 +120,9 @@ export function CheckoutModal({
         merchantName: RAFFLE_CONFIG.pix.merchantName,
         merchantCity: RAFFLE_CONFIG.pix.merchantCity,
         amount: totalAmount,
-        txid,
+        // Bancos (ex.: Inter) recusam Pix estático com txid próprio; '***' é o padrão aceito.
+        // O TXID da reserva continua no sistema e na mensagem do comprovante.
+        txid: '***',
       });
 
       const created = await onCreateReservation({
