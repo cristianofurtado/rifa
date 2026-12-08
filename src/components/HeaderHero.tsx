@@ -196,6 +196,10 @@ export function HeaderHero({ stats, onOpenRules }: HeaderHeroProps) {
                   );
                 })}
               </ol>
+
+              <p className="mt-4 rounded-lg border border-[#F09010]/30 bg-[#F09010]/10 px-3 py-2 text-xs text-[#FBBF24]">
+                <strong>Observação:</strong> o frete para envio do prêmio é pago pelo ganhador.
+              </p>
             </aside>
           </div>
         </div>
