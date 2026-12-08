@@ -35,12 +35,12 @@ export const RAFFLE_CONFIG = {
   prizes: [
     {
       place: 1,
-      title: 'Camisa oficial do Bate Papo Nerd',
+      title: 'Mousepad Gamer (até 90×40 cm) + 1 jogo da GGGSTORE',
       partner: 'Bate Papo Nerd',
     },
     {
       place: 2,
-      title: 'Mousepad Gamer (até 90×40 cm)',
+      title: 'Camisa oficial do Bate Papo Nerd + 1 jogo da GGGSTORE',
       partner: 'Bate Papo Nerd',
     },
     {

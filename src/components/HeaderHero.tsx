@@ -197,9 +197,18 @@ export function HeaderHero({ stats, onOpenRules }: HeaderHeroProps) {
                 })}
               </ol>
 
-              <p className="mt-4 rounded-lg border border-[#F09010]/30 bg-[#F09010]/10 px-3 py-2 text-xs text-[#FBBF24]">
-                <strong>Observação:</strong> o frete para envio do prêmio é pago pelo ganhador.
-              </p>
+              <div className="mt-4 space-y-1.5 rounded-lg border border-[#F09010]/30 bg-[#F09010]/10 px-3 py-2 text-xs text-[#FBBF24]">
+                <p>
+                  <strong>Observação:</strong> o frete para envio do prêmio é pago pelo ganhador.
+                </p>
+                <p>
+                  <strong>Jogos da GGGSTORE:</strong> qualquer jogo, exceto FIFA / EA FC (não
+                  contemplados).
+                </p>
+                <p>
+                  <strong>Todos os jogos são em conta compartilhada.</strong>
+                </p>
+              </div>
             </aside>
           </div>
         </div>
