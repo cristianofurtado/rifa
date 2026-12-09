@@ -107,6 +107,21 @@
   );
 }
 
+/* Halftone dot-matrix accents for vertical lateral sponsor skyscrapers */
+.sponsor-halftone-top {
+  background-image: radial-gradient(rgba(240, 144, 16, 0.36) 1.25px, transparent 1.25px);
+  background-size: 7px 7px;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95) 0%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95) 0%, transparent 100%);
+}
+
+.sponsor-halftone-bottom {
+  background-image: radial-gradient(rgba(240, 144, 16, 0.3) 1.25px, transparent 1.25px);
+  background-size: 7px 7px;
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, transparent 100%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

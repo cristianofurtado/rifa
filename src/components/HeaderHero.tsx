@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
-import { Award, Calendar, ExternalLink, ShieldCheck, FileText } from 'lucide-react';
+import { ArrowRight, Award, Calendar, ExternalLink, ShieldCheck, FileText } from 'lucide-react';
 import { RAFFLE_CONFIG } from '../config/raffleConfig';
-import type { RaffleStats } from '../types/raffle';
+import type { RaffleStats, SponsorItem } from '../types/raffle';
 import { formatCurrencyBRL } from '../utils/formatters';
 
 interface HeaderHeroProps {
@@ -9,8 +9,138 @@ interface HeaderHeroProps {
   onOpenRules: () => void;
 }
 
+interface VerticalSponsorCardProps {
+  sponsor: SponsorItem;
+  index: number;
+  variant: 'tall' | 'stacked';
+}
+
+function VerticalSponsorCard({ sponsor, index, variant }: VerticalSponsorCardProps) {
+  const isLight = sponsor.theme === 'light';
+  const isTall = variant === 'tall';
+  const cardStyle = {
+    animationDelay: `${index * 100}ms`,
+    '--sheen-delay': `${index * 0.9}s`,
+  } as CSSProperties;
+
+  return (
+    <a
+      href={sponsor.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={sponsor.name}
+      aria-label={`Patrocinador ${sponsor.name} — ${sponsor.ctaLabel} (abre em nova aba)`}
+      style={cardStyle}
+      className={`sponsor-card-anim sponsor-sheen group relative flex flex-1 flex-col justify-between overflow-hidden rounded-2xl border transition-all duration-300 ease-out hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F09010] ${
+        isTall ? 'p-4 2xl:p-5' : 'p-3.5 2xl:p-4'
+      } ${
+        isLight
+          ? 'sponsor-sheen-light border-[#F09010]/45 bg-white text-[#121110] shadow-[0_14px_32px_-12px_rgba(0,0,0,0.75)] hover:border-[#F09010] hover:shadow-[0_18px_36px_-12px_rgba(240,144,16,0.45)]'
+          : 'border-[#F09010]/30 bg-black text-[#FAF7F2] shadow-[0_14px_32px_-12px_rgba(0,0,0,0.85)] hover:border-[#F09010] hover:shadow-[0_18px_36px_-12px_rgba(240,144,16,0.45)]'
+      }`}
+    >
+      {isTall && !isLight && (
+        <span
+          aria-hidden="true"
+          className="sponsor-halftone-top pointer-events-none absolute inset-x-0 top-0 z-20 h-14"
+        />
+      )}
+      <span
+        aria-hidden="true"
+        className={`sponsor-halftone-bottom pointer-events-none absolute inset-x-0 bottom-0 z-20 ${
+          isTall ? 'h-16' : 'h-10'
+        }`}
+      />
+
+      {/* Logo Stage */}
+      <div
+        className={`relative z-10 flex w-full items-center justify-center ${
+          isTall ? 'pt-3 pb-2' : 'py-1'
+        }`}
+      >
+        <span className="flex w-full items-center justify-center transition-transform duration-300 ease-out group-hover:scale-108 group-focus-visible:scale-108">
+          <img
+            src={sponsor.logo}
+            alt={sponsor.name}
+            loading="eager"
+            style={{ animationDelay: `${index * 0.55}s` }}
+            className={`sponsor-logo-anim w-auto object-contain select-none ${
+              isTall
+                ? 'h-20 max-w-[92%] 2xl:h-24'
+                : 'h-7 max-w-[94%] 2xl:h-8'
+            }`}
+          />
+        </span>
+      </div>
+
+      {/* Editorial Copy Block */}
+      <div className={`relative z-10 ${isTall ? 'space-y-3' : 'space-y-2'}`}>
+        <p
+          className={`font-display font-bold leading-snug tracking-tight ${
+            isTall ? 'text-[15px] 2xl:text-[17px]' : 'text-xs 2xl:text-[13px]'
+          } ${isLight ? 'text-[#121110]' : 'text-[#FAF7F2]'}`}
+        >
+          {sponsor.headline}{' '}
+          <span className={`block ${isLight ? 'text-[#B45309]' : 'text-[#FBBF24]'}`}>
+            {sponsor.highlight}
+          </span>
+        </p>
+
+        <span
+          aria-hidden="true"
+          className={`block h-0.5 rounded-full bg-[#F09010] ${isTall ? 'w-7' : 'w-5'}`}
+        />
+
+        <p
+          className={`text-[11px] leading-snug ${
+            isLight ? 'text-[#57534E]' : 'text-[#C7BFB8]'
+          }`}
+        >
+          {sponsor.sublabel}
+        </p>
+      </div>
+
+      {/* CTA & Partner Footer */}
+      <div className={`relative z-30 ${isTall ? 'space-y-3 pt-2' : 'pt-1.5'}`}>
+        <span
+          className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3 font-bold transition-all duration-200 ${
+            isTall ? 'py-2 text-xs' : 'py-1.5 text-[11px]'
+          } ${
+            isLight
+              ? 'bg-[#121110] text-[#FAF7F2] group-hover:bg-[#F09010] group-hover:text-[#121110]'
+              : 'bg-[#F09010] text-[#121110] group-hover:bg-[#FBBF24]'
+          }`}
+        >
+          <span>{sponsor.ctaLabel}</span>
+          <ArrowRight
+            className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </span>
+
+        {isTall && (
+          <p className="text-center text-[11px] font-medium text-[#C7BFB8]">
+            {sponsor.domainLabel}
+          </p>
+        )}
+      </div>
+
+      {/* Subtle Edge Bezel */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 z-20 rounded-[15px] ${
+          isLight
+            ? 'shadow-[inset_0_0_22px_rgba(240,144,16,0.14)] ring-1 ring-inset ring-[#121110]/10'
+            : 'shadow-[inset_0_0_24px_rgba(240,144,16,0.12)] ring-1 ring-inset ring-white/[0.08]'
+        }`}
+      />
+    </a>
+  );
+}
+
 export function HeaderHero({ stats, onOpenRules }: HeaderHeroProps) {
   const { channel, raffle, prizes, sponsors } = RAFFLE_CONFIG;
+  const [leftSponsor, ...rightSponsors] = sponsors;
 
   return (
     <header className="relative overflow-hidden border-b border-white/10">
@@ -49,8 +179,21 @@ export function HeaderHero({ stats, onOpenRules }: HeaderHeroProps) {
 
       {/* Hero with Brand Circuit Banner */}
       <div className="bg-circuit-overlay">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-9">
-          <div className="grid gap-8 lg:grid-cols-[1.2fr_0.95fr] lg:items-center">
+        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-9 xl:max-w-[1720px] xl:px-6 2xl:px-10">
+          <div className="xl:grid xl:grid-cols-[176px_minmax(0,1fr)_176px] xl:items-stretch xl:gap-6 2xl:grid-cols-[214px_minmax(0,72rem)_214px] 2xl:justify-between 2xl:gap-8">
+            {/* Desktop Left Lateral Skyscraper (#1 GGG Store) */}
+            {leftSponsor && (
+              <aside
+                aria-label={`Patrocinador ${leftSponsor.name}`}
+                className="hidden xl:flex xl:flex-col"
+              >
+                <VerticalSponsorCard sponsor={leftSponsor} index={0} variant="tall" />
+              </aside>
+            )}
+
+            {/* Center Hero Content */}
+            <div className="min-w-0">
+              <div className="grid gap-8 lg:grid-cols-[1.2fr_0.95fr] lg:items-center">
             {/* Left: Brand Identity, Cause, Draw Info & Progress */}
             <div className="space-y-5">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#F09010]/40 bg-[#121110]/80 px-3 py-1 text-xs font-medium text-[#FBBF24]">
@@ -213,85 +356,104 @@ export function HeaderHero({ stats, onOpenRules }: HeaderHeroProps) {
             </aside>
           </div>
 
-          {/* Sponsors Strip */}
-          <section
-            aria-label="Patrocinadores"
-            className="mt-5 border-t border-white/10 pt-4 sm:mt-6 sm:pt-5"
-          >
-            <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
-              <div className="flex items-baseline justify-between gap-3 lg:shrink-0 lg:flex-col lg:items-start lg:gap-0.5">
-                <h2 className="font-display text-sm font-bold tracking-tight text-[#FAF7F2]">
-                  Patrocinadores
-                </h2>
-                <p className="text-xs text-[#C7BFB8]">
-                  Apoio oficial desta ação beneficente
-                </p>
-              </div>
+              {/* Mobile & Tablet Horizontal Sponsors Strip (hidden on xl+ where vertical lateral rails appear) */}
+              <section
+                aria-label="Patrocinadores"
+                className="mt-5 border-t border-white/10 pt-4 sm:mt-6 sm:pt-5 xl:hidden"
+              >
+                <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+                  <div className="flex items-baseline justify-between gap-3 lg:shrink-0 lg:flex-col lg:items-start lg:gap-0.5">
+                    <h2 className="font-display text-sm font-bold tracking-tight text-[#FAF7F2]">
+                      Patrocinadores
+                    </h2>
+                    <p className="text-xs text-[#C7BFB8]">
+                      Apoio oficial desta ação beneficente
+                    </p>
+                  </div>
 
-              <ul className="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:max-w-[780px]">
-                {sponsors.map((sponsor, idx) => {
-                  const isLight = sponsor.theme === 'light';
-                  const isCompact = sponsor.aspect === 'compact';
-                  const cardStyle = {
-                    animationDelay: `${idx * 90}ms`,
-                    '--sheen-delay': `${idx * 0.85}s`,
-                  } as CSSProperties;
+                  <ul className="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:max-w-[780px]">
+                    {sponsors.map((sponsor, idx) => {
+                      const isLight = sponsor.theme === 'light';
+                      const isCompact = sponsor.aspect === 'compact';
+                      const cardStyle = {
+                        animationDelay: `${idx * 90}ms`,
+                        '--sheen-delay': `${idx * 0.85}s`,
+                      } as CSSProperties;
 
-                  return (
-                    <li
-                      key={sponsor.url}
-                      style={cardStyle}
-                      className="sponsor-card-anim"
-                    >
-                      <a
-                        href={sponsor.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title={sponsor.name}
-                        aria-label={`Visitar patrocinador ${sponsor.name} (abre em nova aba)`}
-                        style={cardStyle}
-                        className={`sponsor-sheen group relative flex h-[52px] items-center justify-center overflow-hidden rounded-xl border px-4 transition-all duration-300 ease-out hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F09010] sm:h-[56px] ${
-                          isLight
-                            ? 'sponsor-sheen-light border-[#F09010]/40 bg-white shadow-[0_6px_18px_-8px_rgba(0,0,0,0.75)] hover:border-[#F09010] hover:shadow-[0_12px_26px_-10px_rgba(240,144,16,0.5)]'
-                            : 'border-[#F09010]/30 bg-black shadow-[0_6px_18px_-8px_rgba(0,0,0,0.85)] hover:border-[#F09010] hover:shadow-[0_12px_26px_-10px_rgba(240,144,16,0.5)]'
-                        }`}
-                      >
-                        <span className="relative z-10 flex w-full items-center justify-center transition-transform duration-300 ease-out group-hover:scale-110 group-focus-visible:scale-110">
-                          <img
-                            src={sponsor.logo}
-                            alt={sponsor.name}
-                            loading="eager"
-                            style={{ animationDelay: `${idx * 0.55}s` }}
-                            className={`sponsor-logo-anim w-auto object-contain select-none ${
-                              isCompact
-                                ? 'h-9 max-w-[76%] sm:h-10'
-                                : 'h-7 max-w-[84%] sm:h-8'
+                      return (
+                        <li
+                          key={sponsor.url}
+                          style={cardStyle}
+                          className="sponsor-card-anim"
+                        >
+                          <a
+                            href={sponsor.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={sponsor.name}
+                            aria-label={`Visitar patrocinador ${sponsor.name} (abre em nova aba)`}
+                            style={cardStyle}
+                            className={`sponsor-sheen group relative flex h-[52px] items-center justify-center overflow-hidden rounded-xl border px-4 transition-all duration-300 ease-out hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F09010] sm:h-[56px] ${
+                              isLight
+                                ? 'sponsor-sheen-light border-[#F09010]/40 bg-white shadow-[0_6px_18px_-8px_rgba(0,0,0,0.75)] hover:border-[#F09010] hover:shadow-[0_12px_26px_-10px_rgba(240,144,16,0.5)]'
+                                : 'border-[#F09010]/30 bg-black shadow-[0_6px_18px_-8px_rgba(0,0,0,0.85)] hover:border-[#F09010] hover:shadow-[0_12px_26px_-10px_rgba(240,144,16,0.5)]'
                             }`}
-                          />
-                        </span>
+                          >
+                            <span className="relative z-10 flex w-full items-center justify-center transition-transform duration-300 ease-out group-hover:scale-110 group-focus-visible:scale-110">
+                              <img
+                                src={sponsor.logo}
+                                alt={sponsor.name}
+                                loading="eager"
+                                style={{ animationDelay: `${idx * 0.55}s` }}
+                                className={`sponsor-logo-anim w-auto object-contain select-none ${
+                                  isCompact
+                                    ? 'h-9 max-w-[76%] sm:h-10'
+                                    : 'h-7 max-w-[84%] sm:h-8'
+                                }`}
+                              />
+                            </span>
 
-                        <span
-                          aria-hidden="true"
-                          className={`pointer-events-none absolute inset-0 z-20 rounded-[11px] transition-opacity duration-300 ${
-                            isLight
-                              ? 'shadow-[inset_0_0_20px_rgba(240,144,16,0.14)] ring-1 ring-inset ring-[#121110]/10'
-                              : 'shadow-[inset_0_0_20px_rgba(240,144,16,0.12)] ring-1 ring-inset ring-white/[0.07]'
-                          }`}
-                        />
+                            <span
+                              aria-hidden="true"
+                              className={`pointer-events-none absolute inset-0 z-20 rounded-[11px] transition-opacity duration-300 ${
+                                isLight
+                                  ? 'shadow-[inset_0_0_20px_rgba(240,144,16,0.14)] ring-1 ring-inset ring-[#121110]/10'
+                                  : 'shadow-[inset_0_0_20px_rgba(240,144,16,0.12)] ring-1 ring-inset ring-white/[0.07]'
+                              }`}
+                            />
 
-                        <ExternalLink
-                          aria-hidden="true"
-                          className={`absolute right-2.5 top-2 z-30 h-3 w-3 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 group-focus-visible:opacity-100 ${
-                            isLight ? 'text-[#121110]/75' : 'text-[#F09010]'
-                          }`}
-                        />
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
+                            <ExternalLink
+                              aria-hidden="true"
+                              className={`absolute right-2.5 top-2 z-30 h-3 w-3 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 group-focus-visible:opacity-100 ${
+                                isLight ? 'text-[#121110]/75' : 'text-[#F09010]'
+                              }`}
+                            />
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </section>
             </div>
-          </section>
+
+            {/* Desktop Right Lateral Skyscrapers (#2 Headglitch Parceiro & #3 Headglitch Loja) */}
+            {rightSponsors.length > 0 && (
+              <aside
+                aria-label="Patrocinadores Headglitch"
+                className="hidden xl:flex xl:flex-col xl:gap-3.5"
+              >
+                {rightSponsors.map((sponsor, idx) => (
+                  <VerticalSponsorCard
+                    key={sponsor.url}
+                    sponsor={sponsor}
+                    index={idx + 1}
+                    variant="stacked"
+                  />
+                ))}
+              </aside>
+            )}
+          </div>
         </div>
       </div>
     </header>

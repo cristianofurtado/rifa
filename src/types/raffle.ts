@@ -44,6 +44,11 @@ export interface SponsorItem {
   logo: string;
   theme: 'dark' | 'light';
   aspect?: 'compact' | 'wide';
+  headline: string;
+  highlight: string;
+  sublabel: string;
+  ctaLabel: string;
+  domainLabel: string;
 }
 
 export interface CreateReservationInput {
