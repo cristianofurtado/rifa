@@ -1,4 +1,4 @@
-import { Award, Calendar, ShieldCheck, FileText } from 'lucide-react';
+import { Award, Calendar, ExternalLink, ShieldCheck, FileText } from 'lucide-react';
 import { RAFFLE_CONFIG } from '../config/raffleConfig';
 import type { RaffleStats } from '../types/raffle';
 import { formatCurrencyBRL } from '../utils/formatters';
@@ -9,7 +9,7 @@ interface HeaderHeroProps {
 }
 
 export function HeaderHero({ stats, onOpenRules }: HeaderHeroProps) {
-  const { channel, raffle, prizes } = RAFFLE_CONFIG;
+  const { channel, raffle, prizes, sponsors } = RAFFLE_CONFIG;
 
   return (
     <header className="relative overflow-hidden border-b border-white/10">
@@ -211,6 +211,55 @@ export function HeaderHero({ stats, onOpenRules }: HeaderHeroProps) {
               </div>
             </aside>
           </div>
+
+          {/* Sponsors Bar */}
+          <section
+            aria-label="Patrocinadores"
+            className="mt-8 rounded-2xl border border-white/15 bg-[#121110]/90 p-4 backdrop-blur-sm sm:p-5"
+          >
+            <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-sm font-bold text-[#FAF7F2] sm:text-base">
+                Patrocinadores
+              </h2>
+              <span className="text-xs text-[#A8A29E]">
+                Apoio oficial desta ação beneficente
+              </span>
+            </div>
+
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {sponsors.map((sponsor) => {
+                const isLight = sponsor.theme === 'light';
+                return (
+                  <li key={sponsor.url}>
+                    <a
+                      href={sponsor.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Visitar patrocinador ${sponsor.name} (abre em nova aba)`}
+                      className={`group relative flex h-24 items-center justify-center rounded-xl border px-5 py-3 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F09010] sm:h-28 ${
+                        isLight
+                          ? 'border-white/25 bg-white hover:border-[#F09010]'
+                          : 'border-white/15 bg-black hover:border-[#F09010]/80'
+                      }`}
+                    >
+                      <img
+                        src={sponsor.logo}
+                        alt={sponsor.name}
+                        loading="eager"
+                        className="max-h-16 w-auto max-w-[85%] object-contain transition-transform duration-200 group-hover:scale-[1.03] sm:max-h-20"
+                      />
+                      <ExternalLink
+                        aria-hidden="true"
+                        className={`absolute right-2.5 top-2.5 h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 ${
+                          isLight ? 'text-[#121110]/70' : 'text-[#FAF7F2]/75'
+                        }`}
+                      />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
         </div>
       </div>
     </header>

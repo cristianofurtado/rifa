@@ -1,4 +1,4 @@
-import type { PrizeItem } from '../types/raffle';
+import type { PrizeItem, SponsorItem } from '../types/raffle';
 
 const viteEnv: Record<string, string | undefined> =
   (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env ?? {};
@@ -59,6 +59,27 @@ export const RAFFLE_CONFIG = {
       partner: 'GGGSTORE',
     },
   ] satisfies PrizeItem[],
+
+  sponsors: [
+    {
+      name: 'GGG Store',
+      url: 'https://www.gggstore.com.br/',
+      logo: '/assets/sponsors/sponsor-1-gggstore.jpg',
+      theme: 'dark',
+    },
+    {
+      name: 'Headglitch — Parceiro Bate Papo Nerd',
+      url: 'https://headglitch.com.br/parceiros/bate-papo-nerd',
+      logo: '/assets/sponsors/sponsor-2-headglitch-parceiros.jpg',
+      theme: 'light',
+    },
+    {
+      name: 'Headglitch',
+      url: 'https://headglitch.com.br/',
+      logo: '/assets/sponsors/sponsor-3-headglitch.jpg',
+      theme: 'dark',
+    },
+  ] satisfies SponsorItem[],
 
   pix: {
     /**

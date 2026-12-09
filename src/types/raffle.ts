@@ -38,6 +38,13 @@ export interface PrizeItem {
   partner?: string;
 }
 
+export interface SponsorItem {
+  name: string;
+  url: string;
+  logo: string;
+  theme: 'dark' | 'light';
+}
+
 export interface CreateReservationInput {
   numbers: number[];
   participant: Participant;
