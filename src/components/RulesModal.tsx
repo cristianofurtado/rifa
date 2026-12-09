@@ -91,6 +91,17 @@ export function RulesModal({ isOpen, onClose }: RulesModalProps) {
                 </li>
               ))}
             </ol>
+            <ul className="mt-2.5 list-disc space-y-1 pl-5 text-xs text-[#FBBF24]">
+              <li>
+                <strong>Frete:</strong> o frete para envio dos prêmios físicos é pago pelo ganhador.
+              </li>
+              <li>
+                <strong>Jogos da GGGSTORE:</strong> qualquer jogo à escolha, exceto franquia FIFA / EA FC (não contemplada).
+              </li>
+              <li>
+                <strong>Formato dos jogos:</strong> todos os jogos são entregues em conta compartilhada.
+              </li>
+            </ul>
           </section>
 
           <section>
