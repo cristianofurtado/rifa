@@ -43,6 +43,7 @@ export interface SponsorItem {
   url: string;
   logo: string;
   theme: 'dark' | 'light';
+  aspect?: 'compact' | 'wide';
 }
 
 export interface CreateReservationInput {

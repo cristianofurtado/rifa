@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { Award, Calendar, ExternalLink, ShieldCheck, FileText } from 'lucide-react';
 import { RAFFLE_CONFIG } from '../config/raffleConfig';
 import type { RaffleStats } from '../types/raffle';
@@ -48,7 +49,7 @@ export function HeaderHero({ stats, onOpenRules }: HeaderHeroProps) {
 
       {/* Hero with Brand Circuit Banner */}
       <div className="bg-circuit-overlay">
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-9">
           <div className="grid gap-8 lg:grid-cols-[1.2fr_0.95fr] lg:items-center">
             {/* Left: Brand Identity, Cause, Draw Info & Progress */}
             <div className="space-y-5">
@@ -212,53 +213,84 @@ export function HeaderHero({ stats, onOpenRules }: HeaderHeroProps) {
             </aside>
           </div>
 
-          {/* Sponsors Bar */}
+          {/* Sponsors Strip */}
           <section
             aria-label="Patrocinadores"
-            className="mt-8 rounded-2xl border border-white/15 bg-[#121110]/90 p-4 backdrop-blur-sm sm:p-5"
+            className="mt-5 border-t border-white/10 pt-4 sm:mt-6 sm:pt-5"
           >
-            <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-display text-sm font-bold text-[#FAF7F2] sm:text-base">
-                Patrocinadores
-              </h2>
-              <span className="text-xs text-[#A8A29E]">
-                Apoio oficial desta ação beneficente
-              </span>
-            </div>
+            <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+              <div className="flex items-baseline justify-between gap-3 lg:shrink-0 lg:flex-col lg:items-start lg:gap-0.5">
+                <h2 className="font-display text-sm font-bold tracking-tight text-[#FAF7F2]">
+                  Patrocinadores
+                </h2>
+                <p className="text-xs text-[#C7BFB8]">
+                  Apoio oficial desta ação beneficente
+                </p>
+              </div>
 
-            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {sponsors.map((sponsor) => {
-                const isLight = sponsor.theme === 'light';
-                return (
-                  <li key={sponsor.url}>
-                    <a
-                      href={sponsor.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Visitar patrocinador ${sponsor.name} (abre em nova aba)`}
-                      className={`group relative flex h-24 items-center justify-center rounded-xl border px-5 py-3 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F09010] sm:h-28 ${
-                        isLight
-                          ? 'border-white/25 bg-white hover:border-[#F09010]'
-                          : 'border-white/15 bg-black hover:border-[#F09010]/80'
-                      }`}
+              <ul className="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:max-w-[780px]">
+                {sponsors.map((sponsor, idx) => {
+                  const isLight = sponsor.theme === 'light';
+                  const isCompact = sponsor.aspect === 'compact';
+                  const cardStyle = {
+                    animationDelay: `${idx * 90}ms`,
+                    '--sheen-delay': `${idx * 0.85}s`,
+                  } as CSSProperties;
+
+                  return (
+                    <li
+                      key={sponsor.url}
+                      style={cardStyle}
+                      className="sponsor-card-anim"
                     >
-                      <img
-                        src={sponsor.logo}
-                        alt={sponsor.name}
-                        loading="eager"
-                        className="max-h-16 w-auto max-w-[85%] object-contain transition-transform duration-200 group-hover:scale-[1.03] sm:max-h-20"
-                      />
-                      <ExternalLink
-                        aria-hidden="true"
-                        className={`absolute right-2.5 top-2.5 h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 ${
-                          isLight ? 'text-[#121110]/70' : 'text-[#FAF7F2]/75'
+                      <a
+                        href={sponsor.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={sponsor.name}
+                        aria-label={`Visitar patrocinador ${sponsor.name} (abre em nova aba)`}
+                        style={cardStyle}
+                        className={`sponsor-sheen group relative flex h-[52px] items-center justify-center overflow-hidden rounded-xl border px-4 transition-all duration-300 ease-out hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F09010] sm:h-[56px] ${
+                          isLight
+                            ? 'sponsor-sheen-light border-[#F09010]/40 bg-white shadow-[0_6px_18px_-8px_rgba(0,0,0,0.75)] hover:border-[#F09010] hover:shadow-[0_12px_26px_-10px_rgba(240,144,16,0.5)]'
+                            : 'border-[#F09010]/30 bg-black shadow-[0_6px_18px_-8px_rgba(0,0,0,0.85)] hover:border-[#F09010] hover:shadow-[0_12px_26px_-10px_rgba(240,144,16,0.5)]'
                         }`}
-                      />
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
+                      >
+                        <span className="relative z-10 flex w-full items-center justify-center transition-transform duration-300 ease-out group-hover:scale-110 group-focus-visible:scale-110">
+                          <img
+                            src={sponsor.logo}
+                            alt={sponsor.name}
+                            loading="eager"
+                            style={{ animationDelay: `${idx * 0.55}s` }}
+                            className={`sponsor-logo-anim w-auto object-contain select-none ${
+                              isCompact
+                                ? 'h-9 max-w-[76%] sm:h-10'
+                                : 'h-7 max-w-[84%] sm:h-8'
+                            }`}
+                          />
+                        </span>
+
+                        <span
+                          aria-hidden="true"
+                          className={`pointer-events-none absolute inset-0 z-20 rounded-[11px] transition-opacity duration-300 ${
+                            isLight
+                              ? 'shadow-[inset_0_0_20px_rgba(240,144,16,0.14)] ring-1 ring-inset ring-[#121110]/10'
+                              : 'shadow-[inset_0_0_20px_rgba(240,144,16,0.12)] ring-1 ring-inset ring-white/[0.07]'
+                          }`}
+                        />
+
+                        <ExternalLink
+                          aria-hidden="true"
+                          className={`absolute right-2.5 top-2 z-30 h-3 w-3 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 group-focus-visible:opacity-100 ${
+                            isLight ? 'text-[#121110]/75' : 'text-[#F09010]'
+                          }`}
+                        />
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           </section>
         </div>
       </div>

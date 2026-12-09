@@ -66,18 +66,21 @@ export const RAFFLE_CONFIG = {
       url: 'https://www.gggstore.com.br/',
       logo: '/assets/sponsors/sponsor-1-gggstore.jpg',
       theme: 'dark',
+      aspect: 'compact',
     },
     {
       name: 'Headglitch — Parceiro Bate Papo Nerd',
       url: 'https://headglitch.com.br/parceiros/bate-papo-nerd',
       logo: '/assets/sponsors/sponsor-2-headglitch-parceiros.jpg',
       theme: 'light',
+      aspect: 'wide',
     },
     {
       name: 'Headglitch',
       url: 'https://headglitch.com.br/',
       logo: '/assets/sponsors/sponsor-3-headglitch.jpg',
       theme: 'dark',
+      aspect: 'wide',
     },
   ] satisfies SponsorItem[],
 
