@@ -66,7 +66,7 @@ function VerticalSponsorCard({ sponsor, index, variant }: VerticalSponsorCardPro
             style={{ animationDelay: `${index * 0.55}s` }}
             className={`sponsor-logo-anim w-auto object-contain select-none ${
               isTall
-                ? 'h-20 max-w-[92%] 2xl:h-24'
+                ? 'h-24 max-w-[94%] 2xl:h-28'
                 : 'h-7 max-w-[94%] 2xl:h-8'
             }`}
           />
@@ -407,7 +407,7 @@ export function HeaderHero({ stats, onOpenRules }: HeaderHeroProps) {
                                 style={{ animationDelay: `${idx * 0.55}s` }}
                                 className={`sponsor-logo-anim w-auto object-contain select-none ${
                                   isCompact
-                                    ? 'h-9 max-w-[76%] sm:h-10'
+                                    ? 'h-10 max-w-[80%] sm:h-11'
                                     : 'h-7 max-w-[84%] sm:h-8'
                                 }`}
                               />

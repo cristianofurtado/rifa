@@ -64,7 +64,7 @@ export const RAFFLE_CONFIG = {
     {
       name: 'GGG Store',
       url: 'https://www.gggstore.com.br/',
-      logo: '/assets/sponsors/sponsor-1-gggstore.jpg',
+      logo: '/assets/sponsors/sponsor-1-gggstore.png',
       theme: 'dark',
       aspect: 'compact',
       headline: 'Os jogos dos 5 prêmios desta rifa vêm daqui.',
