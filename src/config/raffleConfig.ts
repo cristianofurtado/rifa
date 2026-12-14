@@ -15,9 +15,9 @@ export const RAFFLE_CONFIG = {
   channel: {
     name: 'Bate Papo Nerd',
     tagline: 'Ação Entre Amigos Beneficente',
-    goalTitle: 'Rifa Beneficente — Apoie o Canal & Ações Solidárias',
+    goalTitle: 'Rifa Beneficente — Apoie o Canal Bate Papo Nerd',
     goalDescription:
-      'Toda a arrecadação desta ação entre amigos é destinada às ações beneficentes apoiadas pela comunidade do Bate Papo Nerd. Transparência total em cada cota.',
+      'Toda a arrecadação desta ação entre amigos é destinada ao Canal Bate Papo Nerd. Transparência total em cada cota.',
     mascotLogo: '/assets/logo-mascot.png',
     wordmarkLogo: '/assets/logo-wordmark.png',
     bannerImage: '/assets/banner-circuit.jpg',
