@@ -26,9 +26,11 @@ export const RAFFLE_CONFIG = {
   raffle: {
     totalNumbers: 100, // Números de 00 a 99
     ticketPrice: 10, // Valor fixo em Reais (R$ 10,00)
-    drawDateLabel: 'Ao vivo após completar 100% das cotas',
+    drawDateLabel: 'Dia 23/12 às 20h — Ao vivo na Twitch',
+    drawStreamUrl: 'https://www.twitch.tv/batepaponerdofc',
+    drawStreamLabel: 'twitch.tv/batepaponerdofc',
     drawCriteria:
-      'Sorteio transparente ao vivo na live do canal Bate Papo Nerd (com conferência pública da lista de cotas pagas).',
+      'Sorteio transparente ao vivo no dia 23/12 às 20h na Twitch do canal Bate Papo Nerd (com conferência pública da lista de cotas pagas).',
     reservationHoldHours: 24,
   },
 

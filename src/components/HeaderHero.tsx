@@ -222,11 +222,20 @@ export function HeaderHero({ stats, onOpenRules }: HeaderHeroProps) {
               <div className="rounded-xl border border-white/15 bg-[#121110]/85 p-3.5 backdrop-blur-sm">
                 <div className="flex items-start gap-2.5">
                   <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-[#F09010]" aria-hidden="true" />
-                  <div className="text-xs leading-relaxed text-[#D6D3D1] sm:text-sm">
+                  <div className="min-w-0 flex-1 text-xs leading-relaxed text-[#D6D3D1] sm:text-sm">
                     <p className="font-semibold text-[#FAF7F2]">
                       Sorteio: {raffle.drawDateLabel}
                     </p>
                     <p className="mt-0.5 text-[#A8A29E]">{raffle.drawCriteria}</p>
+                    <a
+                      href={raffle.drawStreamUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-[#F09010]/40 bg-[#F09010]/10 px-2.5 py-1 text-xs font-semibold text-[#FBBF24] transition hover:border-[#F09010] hover:bg-[#F09010]/20 hover:text-[#FAF7F2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F09010]"
+                    >
+                      <span>Assistir na Twitch ({raffle.drawStreamLabel})</span>
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    </a>
                   </div>
                 </div>
               </div>

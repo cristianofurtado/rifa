@@ -83,7 +83,21 @@ export function RulesModal({ isOpen, onClose }: RulesModalProps) {
 
           <section>
             <h3 className="font-display text-sm font-bold text-[#F09010]">3. Critério do Sorteio e Prêmios</h3>
-            <p className="mt-1 text-xs sm:text-sm">{raffle.drawCriteria}</p>
+            <p className="mt-1 text-xs sm:text-sm">
+              <strong>Data e horário:</strong> {raffle.drawDateLabel}.
+            </p>
+            <p className="mt-1 text-xs sm:text-sm">
+              {raffle.drawCriteria}{' '}
+              <a
+                href={raffle.drawStreamUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#F09010] underline underline-offset-2 hover:text-[#FBBF24]"
+              >
+                {raffle.drawStreamLabel}
+              </a>
+              .
+            </p>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs text-[#FAF7F2] sm:text-sm">
               {prizes.map((p) => (
                 <li key={p.place}>

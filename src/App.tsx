@@ -167,6 +167,14 @@ export function App() {
           </div>
 
           <div className="flex items-center gap-4">
+            <a
+              href={RAFFLE_CONFIG.raffle.drawStreamUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#F09010]"
+            >
+              Twitch ({RAFFLE_CONFIG.raffle.drawStreamLabel})
+            </a>
             <button
               type="button"
               onClick={() => setRulesOpen(true)}
